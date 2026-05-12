@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Сотрудники компании</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .controls { margin-bottom: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+        .mode-link { margin: 0 15px; font-weight: bold; text-decoration: none; color: #007bff; }
+        .active { color: #dc3545; text-decoration: underline; }
+        .search-form { margin-bottom: 20px; padding: 15px; background: #e9ecef; border-radius: 5px; display: none; }
+        .search-form.active { display: block; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 8px 15px; background: #28a745; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .message { color: #666; font-style: italic; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Управление сотрудниками</h1>
+
+
+    <div class="controls">
+        <a href="{{ url_for('index', mode='all') }}"
+           class="mode-link {% if mode == 'all' %}active{% endif %}">
+            Все сотрудники
+        </a>
+        <a href="{{ url_for('index', mode='search') }}"
+           class="mode-link {% if mode == 'search' %}active{% endif %}">
+            Поиск сотрудников
+        </a>
+    </div>
+
+
+    {% if mode == 'search' %}
+        <div class="search-form active">
+            <form method="GET" action="{{ url_for('index') }}">
+                <input type="hidden" name="mode" value="search">
+                <input type="text" name="q" placeholder="Введите имя или часть имени"
+                       value="{{ query or '' }}" style="width: 300px;">
+                <select name="position">
+                    <option value="">Все должности</option>
+            <option value="CEO" {% if position_filter == 'CEO' %}selected{% endif %}>CEO</option>
+            <option value="Manager" {% if position_filter == 'Manager' %}selected{% endif %}>Manager</option>
+            <option value="Team Lead" {% if position_filter == 'Team Lead' %}selected{% endif %}>Team Lead</option>
+            <option value="Senior Developer" {% if position_filter == 'Senior Developer' %}selected{% endif %}>Senior Developer</option>
+            <option value="Developer" {% if position_filter == 'Developer' %}selected{% endif %}>Developer</option>
+                </select>
+                <button type="submit">Найти</button>
+            </form>
+        </div>
+    {% endif %}
+
+
+    <div class="message">{{ message }}</div>
+
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>ФИО</th>
+                <th>Должность</th>
+                <th>Зарплата</th>
+                <th>Начальник</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for emp in employees %}
+            <tr>
+                <td>{{ emp.id }}</td>
+                <td>{{ emp.full_name }}</td>
+                <td>{{ emp.position }}</td>
+                <td>{{ emp.salary }}</td>
+                <td>{{ emp.manager.full_name if emp.manager else 'Нет начальника' }}</td>
+                <td class="actions">
+                    <a href="{{ url_for('employee_detail', employee_id=emp.id) }}">Посмотреть</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <br>
+    <a href="/">Обновить страницу</a>
+</body>
+</html>

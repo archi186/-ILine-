@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Поиск сотрудников</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .search-form { margin-bottom: 20px; padding: 15px; background: #f5f5f5; border-radius: 5px; }
+        input, select { padding: 8px; margin: 5px; border: 1px solid #ddd; border-radius: 3px; }
+        button { padding: 8px 15px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+        .message { color: #666; font-style: italic; margin: 10px 0; }
+    </style>
+</head>
+<body>
+    <h1>Поиск сотрудников</h1>
+
+    <div class="search-form">
+        <form method="GET" action="{{ url_for('search') }}">
+            <input type="text" name="q" placeholder="Введите имя или часть имени" value="{{ query or '' }}" style="width: 300px;">
+            <select name="position">
+                <option value="">Все должности</option>
+                <option value="CEO" {% if position_filter == 'CEO' %}selected{% endif %}>CEO</option>
+                <option value="Manager" {% if position_filter == 'Manager' %}selected{% endif %}>Manager</option>
+                <option value="Team Lead" {% if position_filter == 'Team Lead' %}selected{% endif %}>Team Lead</option>
+                <option value="Senior Developer" {% if position_filter == 'Senior Developer' %}selected{% endif %}>Senior Developer</option>
+                <option value="Developer" {% if position_filter == 'Developer' %}selected{% endif %}>Developer</option>
+            </select>
+            <button type="submit">Найти</button>
+        </form>
+    </div>
+
+    {% if message %}
+        <div class="message">{{ message }}</div>
+    {% endif %}
+
+    {% if employees %}
+        <h2>Результаты поиска:</h2>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+            <th>ФИО</th>
+            <th>Должность</th>
+            <th>Зарплата</th>
+            <th>Начальник</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for emp in employees %}
+                <tr>
+            <td>{{ emp.id }}</td>
+            <td>{{ emp.full_name }}</td>
+            <td>{{ emp.position }}</td>
+            <td>{{ emp.salary }}</td>
+            <td>{{ emp.manager.full_name if emp.manager else 'Нет начальника' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+
+    <br>
+    <a href="/">Вернуться к списку всех сотрудников</a>
+</body>
+</html>
